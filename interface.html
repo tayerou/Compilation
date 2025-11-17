@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion Dynamique de Tableaux</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,  #d48f06 0%, #3b82f6 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    animation: fadeInDown 0.6s ease;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.action-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border-left: 4px solid  #d48f06;
+    transition: all 0.3s ease;
+}
+
+.action-section:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateX(5px);
+}
+
+.action-section h3 {
+    color:  #d48f06;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+button {
+    background: linear-gradient(135deg,  #d48f06 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+input[type=number] {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: white;
+    width: 100px;
+}
+
+input[type=number]:focus {
+    outline: none;
+    border-color:  #d48f06;
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+}
+
+h2 {
+    color: #333;
+    margin: 30px 0 15px;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+h2::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(135deg,  #d48f06 0%, #3b82f6 100%);
+    border-radius: 2px;
+}
+
+#tableauxContainer, #output {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    min-height: 100px;
+    border: 2px solid #f0f0f0;
+    transition: all 0.3s ease;
+}
+
+#output {
+    font-size: 1.1rem;
+    color: #333;
+    font-weight: 500;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 15px;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+th, td {
+    padding: 15px;
+    text-align: center;
+}
+
+th {
+    background: linear-gradient(135deg,  #d48f06 0%, #3b82f6 100%);
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+tr {
+    transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+    background: #f8f9fa;
+    transform: scale(1.02);
+}
+
+td {
+    border-bottom: 1px solid #f0f0f0;
+    color: #555;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background: white;
+    margin: 10% auto;
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideIn 0.4s ease;
+    position: relative;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-content h3 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.modal-content input {
+    width: 100%;
+    margin: 10px 0;
+}
+
+.close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    color: #999;
+    font-size: 32px;
+    font-weight: 300;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.close:hover {
+    color: #d48f06;
+    background: #f0f0f0;
+    transform: rotate(90deg);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .container {
+        padding: 20px;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    button, input[type=number] {
+        width: 100%;
+    }
+    
+    .action-section {
+        padding: 15px;
+    }
+    
+    table {
+        font-size: 0.9rem;
+    }
+    
+    th, td {
+        padding: 10px 5px;
+    }
+    
+    .modal-content {
+        margin: 20% 10px;
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    body {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>Gestion Dynamique de Tableaux</h1>
+
+<div class="container">
+    <div class="action-section">
+        <h3>Création</h3>
+        <div class="btn-group">
+            <button id="btnAdd">Ajouter un tableau</button>
+            <button onclick="afficherTous()">Afficher tous les tableaux</button>
+        </div>
+    </div>
+
+    <div class="action-section">
+        <h3>Modification</h3>
+        <div class="btn-group">
+            <input type="number" id="tabIndex" placeholder="Index">
+            <input type="number" id="pos" placeholder="Position">
+            <input type="number" id="val" placeholder="Valeur">
+            <button onclick="inserer()">Insérer</button>
+            <button onclick="supprimer()">Supprimer</button>
+        </div>
+    </div>
+
+    <div class="action-section">
+        <h3>Opérations</h3>
+        <div class="btn-group">
+            <input type="number" id="tabA" placeholder="Tableau A">
+            <input type="number" id="tabB" placeholder="Tableau B">
+            <button onclick="intersection()">Intersection</button>
+            <button onclick="fusion()">Fusion</button>
+        </div>
+    </div>
+
+    <h2>Tableaux</h2>
+    <div id="tableauxContainer">
+        <div class="empty-state">Aucun tableau pour l'instant. Créez-en un pour commencer ! 🚀</div>
+    </div>
+
+    <h2>Résultat</h2>
+    <div id="output">
+        <div class="empty-state">Les résultats de vos opérations apparaîtront ici.</div>
+    </div>
+</div>
+
+<div id="modalAdd" class="modal">
+    <div class="modal-content">
+        <span class="close" id="closeModal">&times;</span>
+        <h3>Nouveau Tableau</h3>
+        <input type="number" id="tailleTab" placeholder="Taille du tableau (max 100)">
+        <div id="elementsInputs"></div>
+        <button id="btnCreate">Créer le tableau</button>
+    </div>
+</div>
+
+<script>
+const MAX_COL = 100;
+let tableaux = [];
+
+const modal = document.getElementById("modalAdd");
+const closeModal = document.getElementById("closeModal");
+const btnAdd = document.getElementById("btnAdd");
+const btnCreate = document.getElementById("btnCreate");
+const tailleTabInput = document.getElementById("tailleTab");
+const elementsInputs = document.getElementById("elementsInputs");
+
+btnAdd.onclick = () => { 
+    modal.style.display = "block"; 
+    elementsInputs.innerHTML=""; 
+    tailleTabInput.value=""; 
+}
+
+closeModal.onclick = () => { modal.style.display = "none"; }
+
+window.onclick = function(event) { 
+    if (event.target == modal) modal.style.display = "none"; 
+}
+
+btnCreate.onclick = () => {
+    let taille = parseInt(tailleTabInput.value);
+    if(isNaN(taille) || taille < 1 || taille > MAX_COL){ 
+        alert(" Taille invalide (entre 1 et 100)"); 
+        return; 
+    }
+
+    let tab = [];
+    for(let i=0;i<taille;i++){
+        let val = parseInt(prompt(`Élément ${i+1} :`));
+        if(isNaN(val)) val = 0;
+        tab.push(val);
+    }
+
+    tableaux.push(tab);
+    modal.style.display = "none";
+    afficherTous();
+}
+
+function afficherTous(){
+    let container = document.getElementById("tableauxContainer");
+    if(tableaux.length === 0){ 
+        container.innerHTML='<div class="empty-state">Aucun tableau disponible. Créez-en un ! 🚀</div>'; 
+        return; 
+    }
+
+    let table = "<table><tr><th>Index</th><th>Éléments</th></tr>";
+    tableaux.forEach((tab,index)=>{
+        table += `<tr><td><strong>${index}</strong></td><td>[ ${tab.join(', ')} ]</td></tr>`;
+    });
+    table += "</table>";
+    container.innerHTML = table;
+}
+
+function inserer(){
+    let i = parseInt(document.getElementById("tabIndex").value);
+    let pos = parseInt(document.getElementById("pos").value);
+    let val = parseInt(document.getElementById("val").value);
+
+    if(isNaN(i) || i<0 || i>=tableaux.length){ 
+        alert(" Index invalide"); 
+        return; 
+    }
+    let tab = tableaux[i];
+    if(isNaN(pos) || pos<0 || pos>tab.length || tab.length>=MAX_COL){ 
+        alert(" Position invalide ou tableau plein"); 
+        return; 
+    }
+
+    tab.splice(pos,0,val);
+    afficherTous();
+    document.getElementById("output").innerHTML = ` Valeur <strong>${val}</strong> insérée à la position <strong>${pos}</strong> du tableau <strong>${i}</strong>`;
+}
+
+function supprimer(){
+    let i = parseInt(document.getElementById("tabIndex").value);
+    let pos = parseInt(document.getElementById("pos").value);
+
+    if(isNaN(i) || i<0 || i>=tableaux.length){ 
+        alert(" Index invalide"); 
+        return; 
+    }
+    let tab = tableaux[i];
+    if(isNaN(pos) || pos<0 || pos>=tab.length){ 
+        alert(" Position invalide"); 
+        return; 
+    }
+
+    let valSupprimee = tab[pos];
+    tab.splice(pos,1);
+    afficherTous();
+    document.getElementById("output").innerHTML = `Valeur <strong>${valSupprimee}</strong> supprimée de la position <strong>${pos}</strong> du tableau <strong>${i}</strong>`;
+}
+
+function intersection(){
+    let a = parseInt(document.getElementById("tabA").value);
+    let b = parseInt(document.getElementById("tabB").value);
+    if(isNaN(a) || a<0 || a>=tableaux.length || isNaN(b) || b<0 || b>=tableaux.length){ 
+        alert(" Index invalide"); 
+        return; 
+    }
+
+    let res = tableaux[a].filter(x => tableaux[b].includes(x));
+    let unique = [...new Set(res)];
+    document.getElementById("output").innerHTML = `
+        <strong>Intersection T${a} ∩ T${b}</strong><br>
+        Résultat : [ ${unique.length > 0 ? unique.join(', ') : 'vide'} ]
+    `;
+}
+
+function fusion(){
+    let a = parseInt(document.getElementById("tabA").value);
+    let b = parseInt(document.getElementById("tabB").value);
+    if(isNaN(a) || a<0 || a>=tableaux.length || isNaN(b) || b<0 || b>=tableaux.length){ 
+        alert(" Index invalide"); 
+        return; 
+    }
+
+    let res = tableaux[a].concat(tableaux[b]);
+    document.getElementById("output").innerHTML = `
+        <strong>Fusion T${a} ∪ T${b}</strong><br>
+        Résultat : [ ${res.join(', ')} ]
+    `;
+}
+</script>
+</body>
+</html>
